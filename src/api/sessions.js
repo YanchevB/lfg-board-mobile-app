@@ -1,7 +1,7 @@
 import supabase from '../lib/supabase';
 
 // Every session comes with its host and its players, so all screens get the same shape
-const SESSION_SELECT = '*, host:profiles!owner_id(id, username), session_players(joined_at, player:profiles!user_id(id, username))';
+const SESSION_SELECT = '*, host:profiles!owner_id(id, username), session_players(joined_at, player:profiles!user_id(id, username, avatar_url))';
 
 // Postgres error for a malformed uuid: treat it the same as "not found"
 const INVALID_ID = '22P02';

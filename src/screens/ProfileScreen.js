@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { getProfile } from '../api/profiles';
 import { getHostedSessions, getJoinedSessions } from '../api/sessions';
 import AppButton from '../components/AppButton';
 import { appRefreshControl } from '../components/appRefreshControl';
@@ -33,12 +34,17 @@ function ProfileContent({ user, navigation }) {
 
     const username = user.user_metadata.username;
 
-    const fetchCounts = useCallback(async () => {
-        const [hosting, joined] = await Promise.all([getHostedSessions(user.id), getJoinedSessions(user.id)]);
+    // The profile row holds avatar_url, which user_metadata doesn't have
+    const fetchProfile = useCallback(async () => {
+        const [profile, hosting, joined] = await Promise.all([
+            getProfile(user.id),
+            getHostedSessions(user.id),
+            getJoinedSessions(user.id),
+        ]);
 
-        return { hosting: hosting.length, joined: joined.length };
+        return { profile, counts: { hosting: hosting.length, joined: joined.length } };
     }, [user.id]);
-    const { data: counts, error, isLoading, isRefreshing, refresh } = useFetch(fetchCounts);
+    const { data, error, isLoading, isRefreshing, refresh } = useFetch(fetchProfile);
 
     if (isLoading) {
         return <LoadingState />;
@@ -47,6 +53,8 @@ function ProfileContent({ user, navigation }) {
     if (error) {
         return <ErrorState title="Couldn't load your profile" isRefreshing={isRefreshing} onRetry={refresh} />;
     }
+
+    const { counts } = data;
 
     function openMySessions() {
         navigation.navigate('MySessionsTab');

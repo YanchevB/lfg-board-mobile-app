@@ -6,7 +6,7 @@ const INVALID_ID = '22P02';
 export async function getProfile(id) {
     const { data, error } = await supabase
         .from('profiles')
-        .select('id, username, created_at')
+        .select('id, username, created_at, avatar_url')
         .eq('id', id)
         .maybeSingle();
 
