@@ -64,13 +64,13 @@ function ProfileContent({ user, navigation }) {
 
     // Picks or takes a square photo, uploads it, then reloads so every avatar on this screen updates
     async function changeAvatar(source) {
-        setIsSheetOpen(false);
-
         try {
             if (source === 'remove') {
+                setIsSheetOpen(false);
                 setIsSavingAvatar(true);
                 await removeAvatar(user.id);
             } else {
+                // The sheet stays open until the picker is done: iOS can't open the picker while a Modal is closing.
                 // Opening the library needs no permission, the camera always does
                 if (source === 'camera') {
                     const { granted } = await ImagePicker.requestCameraPermissionsAsync();
@@ -89,6 +89,8 @@ function ProfileContent({ user, navigation }) {
                     quality: 0.5,
                     base64: true,
                 });
+
+                setIsSheetOpen(false);
 
                 if (result.canceled) return;
 
