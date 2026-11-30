@@ -24,7 +24,15 @@
       "expo-status-bar",
       "expo-font",
       "expo-splash-screen",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos so you can choose a profile picture.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use your camera so you can take a profile picture.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

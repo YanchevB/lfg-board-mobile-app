@@ -1,7 +1,8 @@
+import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { getProfile } from '../api/profiles';
+import { getProfile, removeAvatar, uploadAvatar } from '../api/profiles';
 import { getHostedSessions, getJoinedSessions } from '../api/sessions';
 import AppButton from '../components/AppButton';
 import { appRefreshControl } from '../components/appRefreshControl';
@@ -31,6 +32,7 @@ export default function ProfileScreen({ navigation }) {
 function ProfileContent({ user, navigation }) {
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [isSavingAvatar, setIsSavingAvatar] = useState(false);
 
     const username = user.user_metadata.username;
 
@@ -60,6 +62,48 @@ function ProfileContent({ user, navigation }) {
         navigation.navigate('MySessionsTab');
     }
 
+    // Picks or takes a square photo, uploads it, then reloads so every avatar on this screen updates
+    async function changeAvatar(source) {
+        setIsSheetOpen(false);
+
+        try {
+            if (source === 'remove') {
+                setIsSavingAvatar(true);
+                await removeAvatar(user.id);
+            } else {
+                // Opening the library needs no permission, the camera always does
+                if (source === 'camera') {
+                    const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+
+                    if (!granted) {
+                        Alert.alert('Camera access needed', 'Allow camera access in your phone settings to take a photo.');
+                        return;
+                    }
+                }
+
+                const launch = source === 'camera' ? ImagePicker.launchCameraAsync : ImagePicker.launchImageLibraryAsync;
+                const result = await launch({
+                    mediaTypes: ['images'],
+                    allowsEditing: true,
+                    aspect: [1, 1],
+                    quality: 0.5,
+                    base64: true,
+                });
+
+                if (result.canceled) return;
+
+                setIsSavingAvatar(true);
+                await uploadAvatar(user.id, result.assets[0].base64);
+            }
+
+            await refresh();
+        } catch (err) {
+            Alert.alert("Couldn't update your picture", err.message);
+        } finally {
+            setIsSavingAvatar(false);
+        }
+    }
+
     // No navigate here: AuthProvider sees the session end and App switches to AuthStack
     async function logout() {
         setIsLoggingOut(true);
@@ -83,7 +127,8 @@ function ProfileContent({ user, navigation }) {
                             accessibilityRole="button"
                             accessibilityLabel="Change profile picture"
                             onPress={() => setIsSheetOpen(true)}
-                            style={styles.cameraButton}
+                            disabled={isSavingAvatar}
+                            style={[styles.cameraButton, isSavingAvatar && styles.disabled]}
                         >
                             <Icon name="camera" size={20} color={colors.text} />
                         </Pressable>
@@ -103,10 +148,11 @@ function ProfileContent({ user, navigation }) {
                     <Pressable
                         accessibilityRole="button"
                         onPress={() => setIsSheetOpen(true)}
-                        style={[styles.listRow, styles.divider]}
+                        disabled={isSavingAvatar}
+                        style={[styles.listRow, styles.divider, isSavingAvatar && styles.disabled]}
                     >
                         <Icon name="image" size={20} color={colors.muted} />
-                        <Text style={styles.listLabel}>Change profile picture</Text>
+                        <Text style={styles.listLabel}>{isSavingAvatar ? 'Saving picture…' : 'Change profile picture'}</Text>
                         <Icon name="chevronRight" size={18} color={colors.muted} />
                     </Pressable>
                     <View style={styles.listRow}>
@@ -127,7 +173,12 @@ function ProfileContent({ user, navigation }) {
                 />
             </ScrollView>
 
-            <AvatarSheet visible={isSheetOpen} onClose={() => setIsSheetOpen(false)} />
+            <AvatarSheet
+                visible={isSheetOpen}
+                hasAvatar={Boolean(profile.avatar_url)}
+                onSelect={changeAvatar}
+                onClose={() => setIsSheetOpen(false)}
+            />
         </>
     );
 }
@@ -241,5 +292,8 @@ const styles = StyleSheet.create({
     },
     spacer: {
         flex: 1,
+    },
+    disabled: {
+        opacity: 0.5,
     },
 });

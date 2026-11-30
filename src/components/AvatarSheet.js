@@ -5,7 +5,8 @@ import AppButton from './AppButton';
 import Icon from './Icon';
 import { colors, fonts } from '../theme';
 
-export default function AvatarSheet({ visible, onClose }) {
+// onSelect gets 'camera', 'library' or 'remove'; the screen does the picking and uploading
+export default function AvatarSheet({ visible, hasAvatar, onSelect, onClose }) {
     const insets = useSafeAreaInsets();
 
     return (
@@ -20,10 +21,9 @@ export default function AvatarSheet({ visible, onClose }) {
                     <Text style={styles.text}>Shown on your profile and in every session&apos;s player list.</Text>
                 </View>
 
-                {/* The three options only close the sheet until ImagePicker is added (Sat Nov 28) */}
-                <SheetOption icon="camera" label="Take photo" onPress={onClose} />
-                <SheetOption icon="image" label="Choose from library" onPress={onClose} />
-                <SheetOption icon="trash" label="Remove photo" onPress={onClose} danger />
+                <SheetOption icon="camera" label="Take photo" onPress={() => onSelect('camera')} />
+                <SheetOption icon="image" label="Choose from library" onPress={() => onSelect('library')} />
+                {hasAvatar && <SheetOption icon="trash" label="Remove photo" onPress={() => onSelect('remove')} danger />}
 
                 <AppButton title="Cancel" variant="outline" onPress={onClose} style={styles.cancel} />
             </View>
