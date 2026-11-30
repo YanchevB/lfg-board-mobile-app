@@ -262,7 +262,7 @@ function Stat({ label, value }) {
 function PlayerRow({ player, isHost, isYou, showDivider, onPress }) {
     const content = (
         <>
-            <Avatar name={player.username} highlighted={isHost} />
+            <Avatar name={player.username} uri={player.avatar_url} highlighted={isHost} />
             <Text style={styles.playerName} numberOfLines={1}>{player.username}</Text>
             {isYou && <Badge label="You" tone="plain" square />}
             {isHost && <Badge label="Host" square />}

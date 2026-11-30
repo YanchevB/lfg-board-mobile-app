@@ -51,7 +51,7 @@ export default function SessionCard({ session, onPress, showHost = true }) {
 
                 {showHost && (
                     <View style={[styles.footerItem, styles.host]}>
-                        <Avatar name={session.host.username} size={22} fontSize={11} />
+                        <Avatar name={session.host.username} uri={session.host.avatar_url} size={22} fontSize={11} />
                         <Text style={styles.meta}>{session.host.username}</Text>
                     </View>
                 )}

@@ -41,7 +41,7 @@ export default function PlayerProfileScreen({ navigation, route }) {
     return (
         <ScrollView contentContainerStyle={styles.content} refreshControl={appRefreshControl(isRefreshing, refresh)}>
             <View style={styles.identity}>
-                <Avatar name={profile.username} size={104} fontSize={40} bordered />
+                <Avatar name={profile.username} uri={profile.avatar_url} size={104} fontSize={40} bordered />
                 <View style={styles.names}>
                     <Text style={styles.username}>{profile.username}</Text>
                     <Text style={styles.muted}>Member since {memberSince(profile.created_at)}</Text>

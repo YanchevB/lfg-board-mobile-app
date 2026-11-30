@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts } from '../theme';
 import { extractInitial } from '../utils/extractInitial';
 
-export default function Avatar({ name, size = 36, fontSize = 15, highlighted = false, bordered = false }) {
+// Shows the photo when there is one, otherwise the first letter of the name
+export default function Avatar({ name, uri, size = 36, fontSize = 15, highlighted = false, bordered = false }) {
     return (
         <View
             style={[
@@ -13,9 +14,13 @@ export default function Avatar({ name, size = 36, fontSize = 15, highlighted = f
                 bordered && styles.bordered,
             ]}
         >
-            <Text style={[styles.initial, { fontSize }, highlighted && styles.initialHighlighted]}>
-                {extractInitial(name)}
-            </Text>
+            {uri ? (
+                <Image source={{ uri }} style={styles.image} accessibilityLabel={`${name}'s profile picture`} />
+            ) : (
+                <Text style={[styles.initial, { fontSize }, highlighted && styles.initialHighlighted]}>
+                    {extractInitial(name)}
+                </Text>
+            )}
         </View>
     );
 }
@@ -24,6 +29,7 @@ const styles = StyleSheet.create({
     circle: {
         alignItems: 'center',
         justifyContent: 'center',
+        overflow: 'hidden',
         backgroundColor: colors.surfaceRaised,
     },
     highlighted: {
@@ -32,6 +38,10 @@ const styles = StyleSheet.create({
     bordered: {
         borderWidth: 1,
         borderColor: colors.border,
+    },
+    image: {
+        width: '100%',
+        height: '100%',
     },
     initial: {
         color: colors.text,

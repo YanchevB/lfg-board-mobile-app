@@ -54,7 +54,7 @@ function ProfileContent({ user, navigation }) {
         return <ErrorState title="Couldn't load your profile" isRefreshing={isRefreshing} onRetry={refresh} />;
     }
 
-    const { counts } = data;
+    const { profile, counts } = data;
 
     function openMySessions() {
         navigation.navigate('MySessionsTab');
@@ -78,7 +78,7 @@ function ProfileContent({ user, navigation }) {
             <ScrollView contentContainerStyle={styles.content} refreshControl={appRefreshControl(isRefreshing, refresh)}>
                 <View style={styles.identity}>
                     <View style={styles.avatarWrap}>
-                        <Avatar name={username} size={112} fontSize={44} highlighted />
+                        <Avatar name={username} uri={profile.avatar_url} size={112} fontSize={44} highlighted />
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel="Change profile picture"
