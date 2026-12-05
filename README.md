@@ -4,7 +4,7 @@ A "looking for group" app for gamers: host a gaming session, see who's looking f
 
 ## Download APK
 
-**[Download the Android APK](https://expo.dev/accounts/yanchevb/projects/lfg-board-mobile-app/builds/a49c503b-b48b-4ecb-86c3-b7dedf2508a3)** · also attached to the [latest GitHub release](https://github.com/YanchevB/lfg-board-mobile-app/releases/latest)
+**[Download the Android APK (v1.0.0)](https://github.com/YanchevB/lfg-board-mobile-app/releases/download/v1.0.0/LFG-Board-mobile-v1.0.0.apk)** · [release notes](https://github.com/YanchevB/lfg-board-mobile-app/releases/tag/v1.0.0)
 
 Built with **Expo SDK 58 (React Native)**, **React Navigation 7** and **Supabase** (Postgres database, Auth and Storage). It is the mobile version of the [LFG Board web app](https://looking-for-group-board.vercel.app/) and uses the same database, so accounts and sessions are shared between the phone and the website.
 
